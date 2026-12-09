@@ -229,3 +229,5 @@ paicli demo --json
 ## 来源与许可
 
 设计参考了既有 [Java FlowTrail CLI](https://github.com/cloudwallker/flowtrail-cli) 中研究和实践的 PaiCLI 思路。本仓库 Python 源码使用 AI 编程辅助编写，是聚焦核心能力的独立实现，并非逐行翻译。参考版本及署名说明见 [NOTICE](NOTICE)。沿用原有 [MIT 许可证](LICENSE)，保留原贡献者声明。
+
+使用 `paicli sessions --prefix review- --limit 5` 可按最近活动顺序查看最多五个匹配会话的元数据。编号前缀区分大小写，百分号和下划线按原字符匹配。

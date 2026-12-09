@@ -175,7 +175,9 @@ def parser() -> argparse.ArgumentParser:
     model_options(plan)
     plan.add_argument("--concurrency", type=int, default=2)
     plan.add_argument("--timeout", type=float, default=120)
-    add("sessions", "List local session metadata", True)
+    sessions = add("sessions", "List local session metadata", True)
+    sessions.add_argument("--prefix", default="", help="Keep session IDs starting with this exact prefix")
+    sessions.add_argument("--limit", type=int, help="Return at most this many recent sessions")
     add("audit", "Read-only POSIX permission audit (no chmod)", True)
     diagnostic = add("doctor", "Check DNS, TCP, and HTTP independently")
     diagnostic.add_argument("url", nargs="?", default="http://127.0.0.1:8000/healthz")
@@ -251,7 +253,7 @@ async def dispatch(args) -> dict | list:
             return ToolRegistry(workspace, store=store, read_only=True).execute(
                 "retrieve_code", {"query": args.query, "limit": args.limit})
         if args.command == "sessions":
-            return {"sessions": store.sessions()}
+            return {"sessions": store.sessions(args.prefix, args.limit)}
         if args.command == "agent":
             tools = ToolRegistry(workspace, approve=interactive_approval if args.interactive_approval else None, store=store)
             return await Agent(model_for(args), tools, store, Budget(args.rounds, args.timeout, args.context_chars)).run(args.goal, args.session)
