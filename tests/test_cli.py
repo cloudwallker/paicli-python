@@ -10,6 +10,21 @@ import unittest
 
 
 class CLITests(unittest.TestCase):
+    def test_recent_sessions_filter_uses_literal_prefix_and_limit(self):
+        from paicli.storage import Store
+        from paicli.workspace import Workspace
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Workspace(Path(tmp)))
+            try:
+                for session in ["a%1", "ax", "a%2"]:
+                    store.append(session, {"role": "user", "content": "example"})
+            finally:
+                store.close()
+            result = self.call("sessions", "--workspace", tmp, "--prefix", "a%", "--limit", "1")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual([r["session"] for r in json.loads(result.stdout)["sessions"]], ["a%2"])
+            self.assertNotEqual(self.call("sessions", "--workspace", tmp, "--limit", "0").returncode, 0)
+
     def call(self, *arguments):
         return subprocess.run([sys.executable, "-m", "paicli", *arguments], capture_output=True, text=True, encoding="utf-8", timeout=20)
 

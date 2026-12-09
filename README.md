@@ -229,3 +229,5 @@ Exit codes: `0` completed command; `1` local I/O/database error, failed diagnost
 ## Origin and license
 
 The design draws on the PaiCLI concepts studied in the existing [Java FlowTrail CLI](https://github.com/cloudwallker/flowtrail-cli). This repository's Python source was written with AI coding assistance and represents a focused implementation, not a line-by-line port. See [NOTICE](NOTICE) for the source revision and attribution. The inherited [MIT license](LICENSE) and original contributor notice are retained.
+
+Use `paicli sessions --prefix review- --limit 5` to retrieve metadata for up to five matching sessions in most-recent-activity order. Prefix matching is case-sensitive and treats percent and underscore literally.
