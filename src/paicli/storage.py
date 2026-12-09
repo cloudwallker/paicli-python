@@ -49,10 +49,12 @@ class Store:
     def sessions(self, prefix: str = "", limit: int | None = None) -> list[dict]:
         if limit is not None and (type(limit) is not int or limit < 1):
             raise PolicyError("Session limit must be a positive integer.")
+        # A positive value beyond SQLite's signed integer range already covers every row.
+        sql_limit = -1 if limit is None else min(limit, (1 << 63) - 1)
         rows = self.connection.execute(
             "SELECT session, COUNT(*), MAX(created_at) FROM messages "
             "WHERE substr(session, 1, length(?)) = ? GROUP BY session "
-            "ORDER BY MAX(seq) DESC LIMIT ?", (prefix, prefix, -1 if limit is None else limit))
+            "ORDER BY MAX(seq) DESC LIMIT ?", (prefix, prefix, sql_limit))
         return [{"session": row[0], "messages": row[1], "updated_at": row[2]} for row in rows]
 
     def close(self) -> None:

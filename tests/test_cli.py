@@ -23,6 +23,11 @@ class CLITests(unittest.TestCase):
             result = self.call("sessions", "--workspace", tmp, "--prefix", "a%", "--limit", "1")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual([r["session"] for r in json.loads(result.stdout)["sessions"]], ["a%2"])
+            for limit in ("9223372036854775807", "9223372036854775808"):
+                with self.subTest(limit=limit):
+                    result = self.call("sessions", "--workspace", tmp, "--prefix", "a%", "--limit", limit)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual([r["session"] for r in json.loads(result.stdout)["sessions"]], ["a%2", "a%1"])
             self.assertNotEqual(self.call("sessions", "--workspace", tmp, "--limit", "0").returncode, 0)
 
     def call(self, *arguments):
