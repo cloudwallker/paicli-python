@@ -64,6 +64,23 @@ class CLITests(unittest.TestCase):
             self.assertEqual(json.loads(self.call(*args, str(2**64)).stdout)["sessions"], [])
             self.assertNotEqual(self.call(*args, "0").returncode, 0)
 
+    def test_session_maximum_and_indexed_unicode_prefix(self):
+        from paicli.storage import Store
+        from paicli.workspace import Workspace
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Workspace(Path(tmp)))
+            try:
+                for session in ["a_1", "a_2", "a_2", "aX", "\ud7ff", "\ue000", "\U0010ffffx"]:
+                    store.append(session, {"role": "user", "content": "example"})
+                for prefix in ["\ud7ff", "\U0010ffff"]:
+                    self.assertEqual(len(store.sessions(prefix)), 1)
+            finally:
+                store.close()
+            args = ("sessions", "--workspace", tmp, "--prefix", "a_", "--max-messages", "1")
+            page = self.call(*args, "--limit", "1")
+            self.assertEqual([r["session"] for r in json.loads(page.stdout)["sessions"]], ["a_1"])
+            self.assertNotEqual(self.call(*args, "--min-messages", "2").returncode, 0)
+
     def call(self, *arguments):
         return subprocess.run([sys.executable, "-m", "paicli", *arguments], capture_output=True, text=True, encoding="utf-8", timeout=20)
 

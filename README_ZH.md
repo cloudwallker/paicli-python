@@ -235,3 +235,5 @@ paicli demo --json
 通过 `paicli sessions --prefix work --limit 10 --offset 10` 查看下一页匹配会话。偏移量按前缀过滤后的不同会话计算，按最新消息倒序排列。新消息会改变分页位置。
 
 使用 `paicli sessions --prefix work --min-messages 4` 可在分页前筛掉短会话。计数包括所有角色的已存消息，列表不显示正文。
+
+使用 `paicli sessions --prefix work --min-messages 2 --max-messages 5` 查找短会话。上下限均包含边界，先筛选再分页。前缀区分大小写，`%` 和 `_` 按原字符匹配。

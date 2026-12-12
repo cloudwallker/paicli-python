@@ -235,3 +235,5 @@ Use `paicli sessions --prefix review- --limit 5` to retrieve metadata for up to 
 Use `paicli sessions --prefix work --limit 10 --offset 10` for the next ten matching sessions. The offset counts distinct sessions after prefix filtering, ordered by their newest message. New activity can move sessions between pages.
 
 `paicli sessions --prefix work --min-messages 4` skips short sessions before pagination. Counts include every stored role. The list does not expose message bodies.
+
+Use `paicli sessions --prefix work --min-messages 2 --max-messages 5` to find short conversations. Both limits are inclusive and run before pagination. Prefixes remain case-sensitive and treat `%` and `_` literally.
