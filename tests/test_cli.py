@@ -30,6 +30,22 @@ class CLITests(unittest.TestCase):
                     self.assertEqual([r["session"] for r in json.loads(result.stdout)["sessions"]], ["a%2", "a%1"])
             self.assertNotEqual(self.call("sessions", "--workspace", tmp, "--limit", "0").returncode, 0)
 
+    def test_session_pagination_counts_groups_after_filtering(self):
+        from paicli.storage import Store
+        from paicli.workspace import Workspace
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Workspace(Path(tmp)))
+            try:
+                for session in ["a1", "a2", "a1", "a3", "other"]:
+                    store.append(session, {"role": "user", "content": "example"})
+            finally:
+                store.close()
+            args = ("sessions", "--workspace", tmp, "--prefix", "a", "--offset")
+            page = self.call(*args, "1", "--limit", "1")
+            self.assertEqual([r["session"] for r in json.loads(page.stdout)["sessions"]], ["a1"])
+            self.assertEqual(json.loads(self.call(*args, str(2**64)).stdout)["sessions"], [])
+            self.assertNotEqual(self.call(*args, "-1").returncode, 0)
+
     def call(self, *arguments):
         return subprocess.run([sys.executable, "-m", "paicli", *arguments], capture_output=True, text=True, encoding="utf-8", timeout=20)
 
