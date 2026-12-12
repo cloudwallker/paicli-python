@@ -178,6 +178,7 @@ def parser() -> argparse.ArgumentParser:
     sessions = add("sessions", "List local session metadata", True)
     sessions.add_argument("--prefix", default="", help="Keep session IDs starting with this exact prefix")
     sessions.add_argument("--limit", type=int, help="Return at most this many recent sessions")
+    sessions.add_argument("--min-messages", type=int, default=1, help="Require this many stored messages")
     sessions.add_argument("--offset", type=int, default=0, help="Skip this many matching sessions")
     add("audit", "Read-only POSIX permission audit (no chmod)", True)
     diagnostic = add("doctor", "Check DNS, TCP, and HTTP independently")
@@ -254,7 +255,7 @@ async def dispatch(args) -> dict | list:
             return ToolRegistry(workspace, store=store, read_only=True).execute(
                 "retrieve_code", {"query": args.query, "limit": args.limit})
         if args.command == "sessions":
-            return {"sessions": store.sessions(args.prefix, args.limit, args.offset)}
+            return {"sessions": store.sessions(args.prefix, args.limit, args.offset, min_messages=args.min_messages)}
         if args.command == "agent":
             tools = ToolRegistry(workspace, approve=interactive_approval if args.interactive_approval else None, store=store)
             return await Agent(model_for(args), tools, store, Budget(args.rounds, args.timeout, args.context_chars)).run(args.goal, args.session)

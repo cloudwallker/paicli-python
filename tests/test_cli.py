@@ -46,6 +46,24 @@ class CLITests(unittest.TestCase):
             self.assertEqual(json.loads(self.call(*args, str(2**64)).stdout)["sessions"], [])
             self.assertNotEqual(self.call(*args, "-1").returncode, 0)
 
+    def test_message_count_filter_before_pagination(self):
+        from paicli.storage import Store
+        from paicli.workspace import Workspace
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Workspace(Path(tmp)))
+            try:
+                for session in ["a1", "a1", "a2", "a2", "a3", "other", "other"]:
+                    store.append(session, {"role": "user", "content": "private-example"})
+            finally:
+                store.close()
+            args = ("sessions", "--workspace", tmp, "--prefix", "a", "--min-messages")
+            page = self.call(*args, "2", "--limit", "1", "--offset", "1")
+            rows = json.loads(page.stdout)["sessions"]
+            self.assertEqual([(row["session"], row["messages"]) for row in rows], [("a1", 2)])
+            self.assertNotIn("private-example", str(page.stdout))
+            self.assertEqual(json.loads(self.call(*args, str(2**64)).stdout)["sessions"], [])
+            self.assertNotEqual(self.call(*args, "0").returncode, 0)
+
     def call(self, *arguments):
         return subprocess.run([sys.executable, "-m", "paicli", *arguments], capture_output=True, text=True, encoding="utf-8", timeout=20)
 
